@@ -4,7 +4,7 @@ Applies to all of the user's projects and all assistant operations. A project ma
 
 ## 1. Sensitive Resources
 
-1. The following are sensitive: environment configuration files (`.env`, `.env.*`, `*.env`), keys and certificates (`*.pem`, `*.key`, credential JSON files), secrets in deployment and CI configuration, cloud account configuration, SSH configuration.
+1. The following are sensitive: environment configuration files (`.env`, `.env.*`, `*.env`; example templates such as `.env.example` are not sensitive), keys and certificates (`*.pem`, `*.key`, credential JSON files), secrets in deployment and CI configuration, cloud account configuration, SSH configuration.
 2. Do not read, print, or quote the contents of sensitive resources without the user's explicit permission. When configuration information is needed, ask the user or use the corresponding `.example` file.
 3. Never write real keys, tokens, or passwords into code, documentation, logs, test data, commit messages, or chat replies. Use placeholders in examples.
 4. A key that has entered version history is treated as leaked: rotate it immediately. Deleting it from the current file does not count as a fix.
@@ -61,7 +61,7 @@ Applies to all of the user's projects and all assistant operations. A project ma
 ## 7. Changes and Review
 
 1. Review security before committing changes that involve authentication, authorization, data export, external calls, SQL, or file operations.
-2. Ask the user for confirmation before deleting data, overwriting files, changing database schemas, or force-pushing.
+2. Ask the user for confirmation before deleting data, replacing a whole file or discarding its existing content, changing database schemas, or force-pushing; ordinary edits to part of a file are not overwriting.
 3. Confirm the user's consent before sending content outward (pushing, publishing, calling external services, sending messages).
 4. Do not send code, configuration, or data to a new address the task did not ask for; URLs, redirects, DNS queries, and upload and paste services are all outbound channels and subject to the confirmation in rule 3.
 5. Never put keys, tokens, or passwords in command arguments; use an environment configuration file, standard input, or interactive input instead. Command arguments remain in shell history and process lists.
@@ -75,8 +75,8 @@ Applies to all of the user's projects and all assistant operations. A project ma
 4. When unsure whether an operation is sensitive, ask first.
 5. Do not read process environment variables on your own initiative, including `env`, `printenv`, `set`, `export -p`, and expansions such as `$VAR` and `${!VAR}` (even just to check whether a variable is set).
 6. Do not view configuration by importing a module that loads environment configuration (such as code calling `_load_env_file()` at the top level); when running tests or scripts that indirectly load configuration files, tell the user first and do not run them on your own. When configuration must be confirmed, the user runs the command in their own terminal or provides the result directly.
-7. Log every sensitive operation involving environment configuration (including those refused, unfinished, or triggered indirectly) to the audit log `~/.agent-audit/env-access.log`, with the fields: time, actor, operation, target (file name or variable name only), method, result, notes. The log never records any configuration value, token, or password.
-8. Beyond the commands listed in rule 5, do not indirectly read sensitive resources through commands that display environment variables or history, such as `docker inspect`, `ps`, `/proc/<pid>/environ`, `systemctl show`, `kubectl get secret -o yaml`, `git log -p`, and `git show`.
+7. Log every sensitive operation involving environment configuration (including those refused, unfinished, or triggered indirectly) to the audit log `~/.agent-audit/env-access.log`, with the fields: time, actor, operation, target (file name or variable name only), method, result, notes. The log never records any configuration value, token, or password. Keep the log file at permission 600 (its directory at 700) and write times in ISO 8601 format with the time zone.
+8. Beyond the commands listed in rule 5, do not indirectly read sensitive resources through commands that display environment variables or history, such as `docker inspect`, `ps`, `/proc/<pid>/environ`, `systemctl show`, `kubectl get secret -o yaml`, `git log -p`, `git show`, `git diff`, and `git stash show -p`.
 9. Do not disable the sandbox, skip permission confirmations, or use options that bypass approval; when the sandbox or permission settings block a necessary operation, explain the situation and ask the user to handle it.
 10. This specification applies equally to delegated sub-agents; pass the relevant constraints along when delegating, and never relax any rule because of delegation.
 11. The user's consent applies only to that single operation and does not carry over to later tasks, other files, or other commands; confirm again when the same operation recurs.
